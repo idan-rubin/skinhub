@@ -1,0 +1,19 @@
+name: Report a bug
+description: Describe an issue with a sample launcher.
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional tiles only. Report security problems privately using the Security tab.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Include steps, the expected result, and what happened.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, version and screen size
+    validations:
+      required: true

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+*.local.*
+*.pem
+*.key
+*.log
+.openai/
+.sites-runtime/
