@@ -23,7 +23,11 @@ function tile(s: Skin) {
   };
   const pane = el("span", { class: "pane", "aria-hidden": "true" }, face, peek);
   return s.url
-    ? el("a", { ...props, href: s.url, rel: "noreferrer" }, pane)
+    ? el(
+        "a",
+        { ...props, href: s.url, target: "_blank", rel: "noopener noreferrer" },
+        pane,
+      )
     : el(
         "button",
         { ...props, type: "button", "aria-haspopup": "dialog" },

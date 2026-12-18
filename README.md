@@ -69,7 +69,7 @@ Replace the Atlas entry in [`src/skins.ts`](src/skins.ts) with this example. Swa
 | `size` | `small` occupies 1×1 cells, `medium` 2×2, and `wide` 4×2. |
 | `x`, `y` | Zero-based position in the eight-column desktop grid. The phone layout folds to four columns. |
 | `highlights` | Short strings rotated locally. An empty list keeps the face still. |
-| `url` | Optional HTTPS destination. Omit it to open a local detail view. |
+| `url` | An HTTPS destination opens in a new tab. Omit it to open a local detail view. |
 
 Choose between one and 32 tiles. The build rejects overlapping positions, duplicate IDs and invalid destinations. If you change the set of IDs, the next visit uses the new defaults. To see new positions for existing IDs, reset the layout.
 
