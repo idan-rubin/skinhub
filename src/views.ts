@@ -36,15 +36,20 @@ export function lines(data: Highlight | undefined, current: boolean) {
   ];
 }
 
-// Stagger the first visit, then alternate independently for each tile. A
-// single message, old information or an action keeps the usual short turn.
-export function liveTurn(data: Highlight, current: boolean, pairNext: boolean) {
-  const eligible =
-    current && data.state === "ok" && lines(data, current).length > 1;
-  return {
-    paired: eligible && pairNext,
-    pairNext: eligible ? !pairNext : pairNext,
-  };
+// Each additional highlight gets its own coin toss. Choose the run length
+// up front so the first face can reserve its entire width for one message.
+export function liveMessageCount(
+  data: Highlight,
+  current: boolean,
+  random = Math.random,
+) {
+  const available = lines(data, current).length;
+  if (!available) return 0;
+  if (!current || data.state !== "ok") return 1;
+  const limit = Math.min(3, available);
+  let count = 1;
+  while (count < limit && random() < 0.5) count++;
+  return count;
 }
 
 export function seriesSegments(week: (number | null)[]) {
@@ -235,7 +240,7 @@ export function paint(
   data: Highlight,
   message: string,
   current: boolean,
-  paired = false,
+  oneAtATime = false,
 ) {
   const face = tile.querySelector<HTMLElement>(".peek-face")!;
   const wide = tile.classList.contains("wide");
@@ -255,7 +260,7 @@ export function paint(
   if (wide) {
     const show = data.visual?.shows?.find((s) => s.title === title);
     let more = show?.venue;
-    if (!paired && !more && tile.dataset.kind !== "theater") {
+    if (!oneAtATime && !more && tile.dataset.kind !== "theater") {
       more = data.messages.find(
         (m) => m !== message && m !== data.issue && !m.includes(title),
       );
@@ -267,7 +272,7 @@ export function paint(
   }
   face.querySelectorAll(".story,.mini,.aged").forEach((el) => el.remove());
   face.prepend(text);
-  if (!paired && wide && tile.dataset.kind)
+  if (!oneAtATime && wide && tile.dataset.kind)
     face.append(visual(tile, data, message, fresh));
   if (!fresh) face.append(tag("aged", "Older info"));
   tile.title = [title, ...info].join(" · ");

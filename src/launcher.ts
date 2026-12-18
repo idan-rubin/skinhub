@@ -2,7 +2,7 @@ import { installMasks } from "./masks.ts";
 import { installEditor, type LayoutStorage } from "./layout.ts";
 import {
   lines,
-  liveTurn,
+  liveMessageCount,
   paint,
   fitStory,
   period,
@@ -49,7 +49,6 @@ export function mount(options: {
     entries = new Map(options.initial?.map((e) => [e.id, e])),
     failed = false;
   const offsets = new Map<string, number>();
-  const pairNext = new Map<string, boolean>();
   try {
     const mode = localStorage.getItem(options.viewKey);
     if (mode === "logos" || mode === "details") view = mode;
@@ -156,7 +155,7 @@ export function mount(options: {
     if (tiles.get(id)?.classList.contains("small")) return [];
     return lines(entries.get(id), !failed && !longAgo());
   }
-  function show(id: string, k: number, paired = false) {
+  function show(id: string, k: number, oneAtATime = false) {
     const choices = messages(id);
     if (!choices.length) return;
     const tile = tiles.get(id)!;
@@ -166,7 +165,7 @@ export function mount(options: {
       entries.get(id)!,
       choices[k % choices.length],
       !failed && !longAgo(),
-      paired,
+      oneAtATime,
     );
     tile.classList.add("show-peek");
   }
@@ -175,8 +174,7 @@ export function mount(options: {
   function cycle() {
     const picks = ids.filter((id) => messages(id).length);
     if (!picks.length) return;
-    const index = order % picks.length;
-    const id = picks[index];
+    const id = picks[order % picks.length];
     const tile = tiles.get(id)!;
     const watching = () => tile.matches(":focus-within, :hover");
     if (watching()) {
@@ -190,32 +188,40 @@ export function mount(options: {
       return;
     }
     order++;
-    const turn = liveTurn(
-      entries.get(id)!,
-      !failed && !longAgo(),
-      pairNext.get(id) ?? index % 2 === 0,
-    );
-    pairNext.set(id, turn.pairNext);
-    // Keep one hinge through the entire sequence, including the return.
-    tile.classList.toggle(
-      "sideways",
-      flipSideways(tile.classList.contains("medium")),
-    );
+    const count = liveMessageCount(entries.get(id)!, !failed && !longAgo());
+    let shown = 0;
+    const pane = tile.querySelector<HTMLElement>(".pane")!;
+    function chooseAxis() {
+      const sideways = flipSideways(tile.classList.contains("medium"));
+      if (sideways === tile.classList.contains("sideways")) return;
+      // On the message side both the pane and the text are rotated 180°.
+      // Orient them together before animating, so the text stays upright.
+      pane.style.transition = "none";
+      tile.classList.toggle("sideways", sideways);
+      void getComputedStyle(pane).transform;
+      pane.style.removeProperty("transition");
+    }
+    chooseAxis();
     function advance() {
       const k = offsets.get(id) ?? 0;
-      show(id, k, turn.paired);
+      show(id, k, count > 1);
+      shown++;
       offsets.set(id, k + 1);
     }
     advance();
-    let another = turn.paired;
     function step() {
       if (watching()) {
         timer = setTimeout(step, 300);
         return;
       }
-      const pane = tile.querySelector<HTMLElement>(".pane")!;
-      if (another && !longAgo() && messages(id).length > 1) {
-        another = false;
+      endPass(pane);
+      chooseAxis();
+      if (
+        shown < count &&
+        !failed &&
+        !longAgo() &&
+        shown < messages(id).length
+      ) {
         // The old message stays on the back while the next occupies the
         // hidden front. Restore the logo behind it once the turn lands.
         const copy = pane
@@ -228,7 +234,6 @@ export function mount(options: {
         timer = setTimeout(step, dwell);
         return;
       }
-      endPass(pane);
       tile.classList.remove("show-peek");
       tile.removeAttribute("title");
       if (tile === theater) masks?.setActive(true, true);

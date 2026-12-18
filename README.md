@@ -20,7 +20,7 @@ The demo uses fictional content. It needs no account, API key, runtime package o
 <img src="docs/images/editing.png" alt="Edit mode with Mixtape selected, the small, medium and wide picker, and empty grid slots below the board">
 <br><br>
 <strong>One grid, three sizes</strong><br>
-Small tiles keep the artwork visible. Medium squares turn sideways or vertically. Wide tiles flip vertically. Both faces return along the same axis.
+Small tiles keep the artwork visible. On each flip, a medium square has an equal chance of turning sideways or vertically. Wide tiles flip vertically.
 <br><br>
 <strong>Move at your own pace</strong><br>
 Pause the rotation whenever you like. Tiles stay still when you hover, focus, edit or request reduced motion. Open a sample tile to read all its highlights.
@@ -52,6 +52,8 @@ Both builds use the same [tile renderer](scripts/launcher.ts), [live tile behavi
 | --- | --- | --- |
 | GitHub Pages | Fictional examples from `src/skins.ts` | This browser |
 | Signed-in launcher | The owner's catalog and highlights on an authenticated host | The owner's account, with a prompt for conflicting edits |
+
+After each fresh highlight, a live tile has a 50% chance to show another distinct message if one is available. After three messages it always returns to the app face. Older information and action prompts get a single turn.
 
 Use the eye button to switch between **Live tiles**, **Show details** and **Logos only**. With reduced motion, highlights remain readable without animation.
 

@@ -4,7 +4,7 @@ import app from "../worker/index.ts";
 import {
   flipSideways,
   lines,
-  liveTurn,
+  liveMessageCount,
   period,
   seriesSegments,
 } from "../src/views.ts";
@@ -53,31 +53,50 @@ test("Show actions only for current, actionable entries", () => {
   assert.deepEqual(lines({ ...data, state: "stale" }, true), ["Shift"]);
   assert.deepEqual(lines({ ...data, state: "unavailable" }, true), []);
 });
-test("Live turns alternate per tile even when the same tiles repeat", () => {
-  const data = { id: "sample", state: "ok", messages: ["First", "Second"] };
-  for (const first of [true, false]) {
-    let pairNext = first;
-    for (const expected of [first, !first, first, !first]) {
-      const turn = liveTurn(data, true, pairNext);
-      assert.equal(turn.paired, expected);
-      pairNext = turn.pairNext;
-    }
-  }
+test("Each additional highlight gets a separate 50 percent chance", () => {
+  const data = {
+    id: "sample",
+    state: "ok",
+    messages: ["First", "Second", "Third"],
+  };
+  const outcomes = [0.49, 0.5].flatMap((first) =>
+    [0.49, 0.5].map((second) => {
+      const rolls = [first, second];
+      const count = liveMessageCount(data, true, () => rolls.shift()!);
+      assert.equal(rolls.length, first < 0.5 ? 0 : 1);
+      return count;
+    }),
+  );
+  assert.deepEqual(outcomes, [3, 2, 1, 1]);
 });
 
-test("Only distinct, current highlights earn a second flip", () => {
-  const data = { id: "sample", state: "ok", messages: ["First", "Second"] };
-  const single = { paired: false, pairNext: true };
-  for (const messages of [[], ["Solo"], ["Solo", " Solo ", " "]]) {
-    assert.deepEqual(liveTurn({ ...data, messages }, true, true), single);
-  }
-  for (const state of ["stale", "unavailable", "attention"]) {
-    assert.deepEqual(
-      liveTurn({ ...data, state, issue: "Sign in" }, true, true),
-      single,
+test("Live turns stop at three or the last distinct highlight", () => {
+  const count = (messages: string[]) =>
+    liveMessageCount({ id: "sample", state: "ok", messages }, true, () => 0);
+  assert.equal(count([]), 0);
+  assert.equal(count(["Solo", " Solo ", " "]), 1);
+  assert.equal(count(["First", "Second", "First"]), 2);
+  assert.equal(count(["First", "Second", "Third", "Fourth"]), 3);
+});
+
+test("Old information and action prompts never trigger a follow-up", () => {
+  const data = {
+    id: "sample",
+    state: "ok",
+    messages: ["First", "Second", "Third"],
+  };
+  const noRoll = () => assert.fail("Should not draw a random number");
+  assert.equal(liveMessageCount(data, false, noRoll), 1);
+  for (const state of ["stale", "attention"]) {
+    assert.equal(
+      liveMessageCount({ ...data, state, issue: "Sign in" }, true, noRoll),
+      1,
     );
   }
-  assert.deepEqual(liveTurn(data, false, true), single);
+  assert.equal(
+    liveMessageCount({ ...data, state: "unavailable" }, true, noRoll),
+    0,
+  );
 });
 
 test("Missing measurements break a trend instead of fabricating a line", () => {
