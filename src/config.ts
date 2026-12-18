@@ -1,4 +1,4 @@
-import { validLayout, type Layout, type Tile } from "./grid.ts";
+import { maxTiles, validLayout, type Layout, type Tile } from "./grid.ts";
 
 export const artwork = [
   "mountains",
@@ -21,8 +21,8 @@ export type Skin = Tile & {
 
 export function layoutFor(skins: readonly Skin[]): Layout {
   const ids = skins.map((s) => s.id);
-  if (!ids.length || ids.length > 32 || new Set(ids).size !== ids.length)
-    throw Error("Choose 1–32 unique tile IDs");
+  if (!ids.length || ids.length > maxTiles || new Set(ids).size !== ids.length)
+    throw Error(`Choose 1–${maxTiles} unique tile IDs`);
   for (const skin of skins) {
     if (
       !/^[a-z][a-z0-9-]{0,39}$/.test(skin.id) ||

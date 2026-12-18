@@ -1,5 +1,6 @@
 import {
   sizes,
+  gridRows,
   byPosition,
   width,
   height,
@@ -41,12 +42,15 @@ function nearest(
     t.x >= 0 &&
     t.x + width(t) <= cols &&
     t.y >= 0 &&
-    t.y < 64 &&
+    t.y + height(t) <= gridRows &&
     !placed.some((o) => overlaps(t, o));
   if (preferred && free(preferred)) return preferred;
   let best,
     score = Infinity;
-  const end = Math.min(63, Math.max(tile.y, bottom(placed)));
+  const end = Math.min(
+    gridRows - height(tile),
+    Math.max(tile.y, bottom(placed)),
+  );
   for (let y = 0; y <= end; y++)
     for (let x = 0; x <= cols - width(tile); x++) {
       const cost = (tile.x - x) ** 2 + (tile.y - y) ** 2;
@@ -70,7 +74,7 @@ export function change(
   const old = tiles.find((t) => t.id === id)!,
     target = { ...old, ...patch };
   target.x = clamp(target.x, cols - width(target));
-  target.y = clamp(target.y, 63);
+  target.y = clamp(target.y, gridRows - height(target));
   if (old.x === target.x && old.y === target.y && old.size === target.size)
     return layout;
   const placed = [target],
@@ -109,7 +113,7 @@ export function fit(layout: Layout, cols: 4 | 8): Layout {
       cols === 4
         ? Math.floor(tile.y / 4) * 8 + 4 * page + (tile.y % 4)
         : Math.floor(page / 2) * 4 + (tile.y % 4);
-    const next = { ...tile, x, y: Math.min(y, 63) };
+    const next = { ...tile, x, y: Math.min(y, gridRows - height(tile)) };
     tiles.push(nearest(next, tiles, cols, next));
   }
   return { cols, tiles: tiles.sort(byPosition) };
@@ -177,7 +181,7 @@ export function installEditor(
     deck.querySelectorAll(".guide").forEach((cell) => cell.remove());
     const used = bottom(view.tiles);
     if (!editing) return;
-    rows = Math.min(65, Math.max(4, used + 1));
+    rows = Math.min(gridRows, Math.max(4, used + 1));
     const cells = document.createDocumentFragment();
     for (let y = 0; y < rows; y++)
       for (let x = 0; x < view.cols; x++) {
@@ -423,10 +427,7 @@ export function installEditor(
       step = (box.width + gap) / view.cols;
     return {
       x: clamp(Math.round((x - dx - box.left) / step), view.cols - width(t)),
-      y: clamp(
-        Math.round((y - dy - box.top) / step),
-        Math.min(63, rows - height(t)),
-      ),
+      y: clamp(Math.round((y - dy - box.top) / step), rows - height(t)),
     };
   }
   function preview() {

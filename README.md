@@ -46,7 +46,7 @@ Open [the local preview](http://127.0.0.1:4173/skinhub/). Restart the command af
 
 ## Create your first tile
 
-Replace the Atlas entry in [`src/skins.ts`](src/skins.ts) with this example. Swap the URL for a public destination of your own.
+In [`src/skins.ts`](src/skins.ts), replace the entire Atlas entry, including its trailing comma, with the tile below. Change the URL to a public destination of your own.
 
 ```ts
 {
@@ -58,12 +58,14 @@ Replace the Atlas entry in [`src/skins.ts`](src/skins.ts) with this example. Swa
   y: 0,
   highlights: ["Next up · The Secret Garden", "Return to chapter four"],
   url: "https://example.org/"
-}
+},
 ```
+
+Run `npm run check`, then restart `npm run dev`. Choose **Reading** to open the link in a new tab. Remove the `url` line if you prefer to show the highlights in a dialog.
 
 | Field | How it works |
 | --- | --- |
-| `id` | A stable, unique lowercase key. The layout follows this key when a title changes. |
+| `id` | Start with a lowercase letter. Use up to 40 lowercase letters, digits and hyphens. Keep the key unique and stable when renaming a tile. |
 | `title` | The visible tile name. Short names fit best on phones. |
 | `art` | Choose a motif from [the artwork list](src/config.ts). The drawings live in [`scripts/art.ts`](scripts/art.ts). |
 | `size` | `small` occupies 1×1 cells, `medium` 2×2, and `wide` 4×2. |
@@ -72,6 +74,14 @@ Replace the Atlas entry in [`src/skins.ts`](src/skins.ts) with this example. Swa
 | `url` | An HTTPS destination opens in a new tab. Omit it to open a local detail view. |
 
 Choose between one and 32 tiles. The build rejects overlapping positions, duplicate IDs and invalid destinations. If you change the set of IDs, the next visit uses the new defaults. To see new positions for existing IDs, reset the layout.
+
+## Publish your own demo
+
+1. Fork this repository. In your fork, enable Actions and [set the Pages source to GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+2. Review the tile titles, links and highlights in `src/skins.ts`. Anyone who can view the site can read them. Use public examples only.
+3. Run **Actions → Pages → Run workflow** on `main`, or push your changes to `main` in your fork. Open the site URL from the completed deployment.
+
+The workflow runs the tests and checks the built files before uploading `dist/`. Relative asset paths support both a repository subdirectory and the root of a static host.
 
 ## Keyboard controls
 

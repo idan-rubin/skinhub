@@ -1,5 +1,9 @@
 // One unit is the smallest tile. Layouts store only IDs, sizes and cell positions.
 export const sizes = { small: [1, 1], medium: [2, 2], wide: [4, 2] } as const;
+export const maxTiles = 32;
+// Each two-row tile can block three possible starts for the next one
+// (one above, aligned, one below). Leave room even on a fragmented phone grid.
+export const gridRows = 3 * maxTiles;
 export type Size = keyof typeof sizes;
 export type Rect = { size: Size; x: number; y: number };
 export type Tile = Rect & { id: string };
@@ -48,7 +52,7 @@ export function validLayout(
         t.x + width(t) <= cols &&
         Number.isInteger(t.y) &&
         t.y >= 0 &&
-        t.y < 64,
+        t.y + height(t) <= gridRows,
     )
   )
     return false;

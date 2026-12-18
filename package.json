@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "build": "node scripts/build.ts",
-    "check": "npm run check:source && npm run typecheck && npm test && npm run build",
+    "check:pages": "node scripts/check-pages.ts",
+    "check": "npm run check:source && npm run typecheck && npm test && npm run build && npm run check:pages",
     "dev": "npm run build && node scripts/preview.ts"
   },
   "devDependencies": {

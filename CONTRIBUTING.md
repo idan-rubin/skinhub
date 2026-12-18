@@ -15,10 +15,10 @@ npm run dev
 - Extend [the artwork](scripts/art.ts) and [allowed motifs](src/config.ts) together.
 - [Grid validation](src/grid.ts) and [editor logic](src/layout.ts) handle saved positions, resizing and responsive folding.
 - [The app](src/app.ts) controls live turns, previews and motion preferences. [The stylesheet](src/deck.css) draws the glass surfaces and edit guides.
-- [The build](scripts/build.ts) lists every published asset. Keep generated files in `dist/` and out of Git.
+- [The asset list](scripts/assets.ts) controls what goes into `dist/`. Keep generated files out of Git. The [Pages check](scripts/check-pages.ts) verifies the build before deployment.
 
 ## Before opening a pull request
 
-Test keyboard navigation, touch-sized layouts, reduced motion and a reload after editing. Check both sides of the 800px breakpoint. Add regression tests for behavior changes. Use fictional examples and take screenshots in a clean browser profile. Include the commands you ran and the user-visible effect in your PR.
+Test keyboard navigation, touch-sized layouts, reduced motion and a reload after editing. Check both sides of the 800px breakpoint. Add regression tests for behavior changes. Use fictional examples and take screenshots in a clean browser profile. Keep the upstream demo self-contained. Forks can configure HTTPS destinations. Include the commands you ran and the user-visible effect in your PR.
 
 Use [private reporting](SECURITY.md) for security concerns.
