@@ -4,7 +4,7 @@
 
 [Try the interactive demo](https://idan-rubin.github.io/skinhub/) · [Create your first tile](#create-your-first-tile) · [Build a skin](https://github.com/idan-rubin/agentic-skins)
 
-![Nine sample tiles including a mountain lake, a turntable, a potted plant and a sailboat at sunset](docs/images/desktop.png)
+![Nine sample tiles including a mountain lake, a turntable, a potted plant and a sailboat at sunset](https://raw.githubusercontent.com/idan-rubin/skinhub/main/docs/images/desktop.png)
 
 ## Try it in a minute
 
@@ -17,7 +17,7 @@ The demo uses fictional content. It needs no account, API key, runtime package o
 <table>
 <tr>
 <td width="76%" valign="top">
-<img src="docs/images/editing.png" alt="Edit mode with Mixtape selected, the small, medium and wide picker, and empty grid slots below the board">
+<img src="https://raw.githubusercontent.com/idan-rubin/skinhub/main/docs/images/editing.png" alt="Edit mode with Mixtape selected, the small, medium and wide picker, and empty grid slots below the board">
 <br><br>
 <strong>One grid, three sizes</strong><br>
 Small tiles keep the artwork visible. Medium squares turn sideways or vertically. Wide tiles flip vertically. Both faces return along the same axis.
@@ -26,7 +26,7 @@ Small tiles keep the artwork visible. Medium squares turn sideways or vertically
 Pause the rotation whenever you like. Tiles stay still when you hover, focus, edit or request reduced motion. Open a sample tile to read all its highlights.
 </td>
 <td width="24%" valign="top">
-<img src="docs/images/phone.png" alt="The same tiles folded into four columns on a phone">
+<img src="https://raw.githubusercontent.com/idan-rubin/skinhub/main/docs/images/phone.png" alt="The same tiles folded into four columns on a phone">
 </td>
 </tr>
 </table>
