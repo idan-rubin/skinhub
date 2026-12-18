@@ -1,3 +1,4 @@
+import { publicFiles } from "./assets.ts";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 const types = new Map([
@@ -6,22 +7,23 @@ const types = new Map([
   ["css", "text/css"],
   ["svg", "image/svg+xml"],
 ]);
-const server = createServer(async (req, res) => {
+const files = new Map<string, Buffer>();
+for (const file of publicFiles) files.set(file, await readFile("dist/" + file));
+const server = createServer((req, res) => {
   const path = req.url?.split("?")[0] || "/";
   const name =
     path === "/" || path === "/skinhub/"
       ? "index.html"
       : path.replace(/^\/(?:skinhub\/)?/, "");
-  try {
-    if (!/^[a-z]+\.(html|js|css|svg)$/.test(name)) throw Error("Unknown asset");
-    const body = await readFile("dist/" + name);
+  const body = files.get(name);
+  if (body) {
     res.writeHead(200, {
       "Content-Type": types.get(name.split(".")[1]) + "; charset=utf-8",
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "no-store",
     });
     res.end(body);
-  } catch {
+  } else {
     res.writeHead(404);
     res.end();
   }
