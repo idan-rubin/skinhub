@@ -28,12 +28,23 @@ export function lines(data: Highlight | undefined, current: boolean) {
   if (!data || data.state === "unavailable") return [];
   return [
     ...new Set([
-      ...data.messages,
+      ...data.messages.map((message) => message.trim()).filter(Boolean),
       ...(current && data.state === "attention" && data.issue
         ? [data.issue]
         : []),
     ]),
   ];
+}
+
+// Stagger the first visit, then alternate independently for each tile. A
+// single message, old information or an action keeps the usual short turn.
+export function liveTurn(data: Highlight, current: boolean, pairNext: boolean) {
+  const eligible =
+    current && data.state === "ok" && lines(data, current).length > 1;
+  return {
+    paired: eligible && pairNext,
+    pairNext: eligible ? !pairNext : pairNext,
+  };
 }
 
 export function seriesSegments(week: (number | null)[]) {
@@ -224,6 +235,7 @@ export function paint(
   data: Highlight,
   message: string,
   current: boolean,
+  paired = false,
 ) {
   const face = tile.querySelector<HTMLElement>(".peek-face")!;
   const wide = tile.classList.contains("wide");
@@ -243,7 +255,7 @@ export function paint(
   if (wide) {
     const show = data.visual?.shows?.find((s) => s.title === title);
     let more = show?.venue;
-    if (!more && tile.dataset.kind !== "theater") {
+    if (!paired && !more && tile.dataset.kind !== "theater") {
       more = data.messages.find(
         (m) => m !== message && m !== data.issue && !m.includes(title),
       );
@@ -255,7 +267,7 @@ export function paint(
   }
   face.querySelectorAll(".story,.mini,.aged").forEach((el) => el.remove());
   face.prepend(text);
-  if (wide && tile.dataset.kind)
+  if (!paired && wide && tile.dataset.kind)
     face.append(visual(tile, data, message, fresh));
   if (!fresh) face.append(tag("aged", "Older info"));
   tile.title = [title, ...info].join(" · ");

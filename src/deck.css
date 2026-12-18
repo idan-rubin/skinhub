@@ -951,7 +951,25 @@ footer {
     }
   }
   .pane {
-    transition: transform 0.66s cubic-bezier(0.34, 0.05, 0.25, 1);
+    --turn: 0.66s cubic-bezier(0.34, 0.05, 0.25, 1);
+    transition: transform var(--turn);
+  }
+  .pane.passing {
+    animation: pass-message var(--turn) both;
+  }
+  .passing > .icon-face {
+    visibility: hidden;
+  }
+  .passing > .peek-face:not(.outgoing) {
+    transform: translateZ(2.5px);
+  }
+  @keyframes pass-message {
+    from {
+      transform: translateZ(-2.5px) rotate3d(var(--axis), -180deg);
+    }
+    to {
+      transform: translateZ(-2.5px) rotate3d(var(--axis), -360deg);
+    }
   }
   .tile:is(.tracking, :focus-visible):not(.show-peek) {
     --lift: -3px;

@@ -2,6 +2,7 @@ import { installMasks } from "./masks.ts";
 import { installEditor, type LayoutStorage } from "./layout.ts";
 import {
   lines,
+  liveTurn,
   paint,
   fitStory,
   period,
@@ -43,12 +44,12 @@ export function mount(options: {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let paused = false,
     timer: ReturnType<typeof setTimeout> | undefined,
-    hide: ReturnType<typeof setTimeout> | undefined,
     order = 0,
     checkedAt: string | null = null,
     entries = new Map(options.initial?.map((e) => [e.id, e])),
     failed = false;
   const offsets = new Map<string, number>();
+  const pairNext = new Map<string, boolean>();
   try {
     const mode = localStorage.getItem(options.viewKey);
     if (mode === "logos" || mode === "details") view = mode;
@@ -129,9 +130,17 @@ export function mount(options: {
   window.addEventListener("blur", releaseTile);
   const longAgo = () =>
     checkedAt && Date.now() - Date.parse(checkedAt) > 36 * 3600000;
+  function endPass(pane: HTMLElement) {
+    pane.classList.remove("passing");
+    pane.querySelector(".outgoing")?.remove();
+  }
+  deck.addEventListener("animationend", (event) => {
+    if (event.animationName === "pass-message")
+      endPass(event.target as HTMLElement);
+  });
   function clearMotion() {
     clearTimeout(timer);
-    clearTimeout(hide);
+    deck.querySelectorAll<HTMLElement>(".passing").forEach(endPass);
     for (const tile of tiles.values()) {
       tile.classList.remove("show-peek");
       tile.removeAttribute("title");
@@ -147,7 +156,7 @@ export function mount(options: {
     if (tiles.get(id)?.classList.contains("small")) return [];
     return lines(entries.get(id), !failed && !longAgo());
   }
-  function show(id: string, k: number) {
+  function show(id: string, k: number, paired = false) {
     const choices = messages(id);
     if (!choices.length) return;
     const tile = tiles.get(id)!;
@@ -157,39 +166,75 @@ export function mount(options: {
       entries.get(id)!,
       choices[k % choices.length],
       !failed && !longAgo(),
+      paired,
     );
     tile.classList.add("show-peek");
   }
+  const dwell = 4600;
+  const gap = 1300;
   function cycle() {
     const picks = ids.filter((id) => messages(id).length);
-    if (picks.length) {
-      const id = picks[order % picks.length],
-        tile = tiles.get(id)!;
-      const watching = tile.matches(":focus-within, :hover");
-      const delay =
-        tile === theater && masks && !watching ? masks.delayBeforeFlip() : 0;
-      if (delay > 0) {
-        timer = setTimeout(cycle, Math.ceil(delay));
+    if (!picks.length) return;
+    const index = order % picks.length;
+    const id = picks[index];
+    const tile = tiles.get(id)!;
+    const watching = () => tile.matches(":focus-within, :hover");
+    if (watching()) {
+      order++;
+      timer = setTimeout(cycle, gap);
+      return;
+    }
+    const delay = tile === theater && masks ? masks.delayBeforeFlip() : 0;
+    if (delay > 0) {
+      timer = setTimeout(cycle, Math.ceil(delay));
+      return;
+    }
+    order++;
+    const turn = liveTurn(
+      entries.get(id)!,
+      !failed && !longAgo(),
+      pairNext.get(id) ?? index % 2 === 0,
+    );
+    pairNext.set(id, turn.pairNext);
+    // Keep one hinge through the entire sequence, including the return.
+    tile.classList.toggle(
+      "sideways",
+      flipSideways(tile.classList.contains("medium")),
+    );
+    function advance() {
+      const k = offsets.get(id) ?? 0;
+      show(id, k, turn.paired);
+      offsets.set(id, k + 1);
+    }
+    advance();
+    let another = turn.paired;
+    function step() {
+      if (watching()) {
+        timer = setTimeout(step, 300);
         return;
       }
-      order++;
-      if (!watching) {
-        const k = offsets.get(id) ?? 0;
-        // Pick once per live highlight. Keep the same hinge for the return trip.
-        tile.classList.toggle(
-          "sideways",
-          flipSideways(tile.classList.contains("medium")),
-        );
-        show(id, k);
-        offsets.set(id, k + 1);
-        hide = setTimeout(() => {
-          tile.classList.remove("show-peek");
-          tile.removeAttribute("title");
-          if (tile === theater) masks?.setActive(true, true);
-        }, 4600);
+      const pane = tile.querySelector<HTMLElement>(".pane")!;
+      if (another && !longAgo() && messages(id).length > 1) {
+        another = false;
+        // The old message stays on the back while the next occupies the
+        // hidden front. Restore the logo behind it once the turn lands.
+        const copy = pane
+          .querySelector(".peek-face")!
+          .cloneNode(true) as HTMLElement;
+        copy.classList.add("outgoing");
+        pane.append(copy);
+        pane.classList.add("passing");
+        advance();
+        timer = setTimeout(step, dwell);
+        return;
       }
+      endPass(pane);
+      tile.classList.remove("show-peek");
+      tile.removeAttribute("title");
+      if (tile === theater) masks?.setActive(true, true);
+      timer = setTimeout(cycle, gap);
     }
-    timer = setTimeout(cycle, 5900);
+    timer = setTimeout(step, dwell);
   }
   function light() {
     const root = document.documentElement;

@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import app from "../worker/index.ts";
-import { flipSideways, lines, period, seriesSegments } from "../src/views.ts";
+import {
+  flipSideways,
+  lines,
+  liveTurn,
+  period,
+  seriesSegments,
+} from "../src/views.ts";
 import { indexPage } from "../scripts/owner-page.ts";
 
 test("Square highlights can turn either way and wide ones always flip vertically", () => {
@@ -47,6 +53,33 @@ test("Show actions only for current, actionable entries", () => {
   assert.deepEqual(lines({ ...data, state: "stale" }, true), ["Shift"]);
   assert.deepEqual(lines({ ...data, state: "unavailable" }, true), []);
 });
+test("Live turns alternate per tile even when the same tiles repeat", () => {
+  const data = { id: "sample", state: "ok", messages: ["First", "Second"] };
+  for (const first of [true, false]) {
+    let pairNext = first;
+    for (const expected of [first, !first, first, !first]) {
+      const turn = liveTurn(data, true, pairNext);
+      assert.equal(turn.paired, expected);
+      pairNext = turn.pairNext;
+    }
+  }
+});
+
+test("Only distinct, current highlights earn a second flip", () => {
+  const data = { id: "sample", state: "ok", messages: ["First", "Second"] };
+  const single = { paired: false, pairNext: true };
+  for (const messages of [[], ["Solo"], ["Solo", " Solo ", " "]]) {
+    assert.deepEqual(liveTurn({ ...data, messages }, true, true), single);
+  }
+  for (const state of ["stale", "unavailable", "attention"]) {
+    assert.deepEqual(
+      liveTurn({ ...data, state, issue: "Sign in" }, true, true),
+      single,
+    );
+  }
+  assert.deepEqual(liveTurn(data, false, true), single);
+});
+
 test("Missing measurements break a trend instead of fabricating a line", () => {
   assert.deepEqual(seriesSegments([0, 100, null, null, 50, 10, null]), [
     "M10,78 L25,18",
