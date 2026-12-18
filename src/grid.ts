@@ -14,7 +14,7 @@ export const width = (t: Rect) => sizes[t.size][0],
 export const area = (t: Rect) => width(t) * height(t);
 export const bottom = (tiles: Tile[]) =>
   Math.max(0, ...tiles.map((t) => t.y + height(t)));
-const sameIds = (list: unknown[], ids: readonly string[]) =>
+export const sameIds = (list: unknown[], ids: readonly string[]) =>
   list.length === ids.length && ids.every((id) => list.includes(id));
 export const clamp = (n: number, max: number) => Math.min(max, Math.max(0, n));
 export const overlaps = (a: Rect, b: Rect) =>

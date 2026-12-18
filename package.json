@@ -12,7 +12,9 @@
     "build": "node scripts/build.ts",
     "check:pages": "node scripts/check-pages.ts",
     "check": "npm run check:source && npm run typecheck && npm test && npm run build && npm run check:pages",
-    "dev": "npm run build && node scripts/preview.ts"
+    "dev": "npm run build && node scripts/preview.ts",
+    "build:owner": "node scripts/build-owner.ts",
+    "check:owner": "npm run check:source && npm run typecheck && npm test && npm run build:owner && node --check dist/server/index.js"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

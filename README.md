@@ -44,6 +44,19 @@ npm run dev
 
 Open [the local preview](http://127.0.0.1:4173/skinhub/). Restart the command after editing source files. To host elsewhere, run `npm run build` and serve the contents of `dist/` from a static host.
 
+## One launcher, two builds
+
+Both builds use the same [tile renderer](scripts/launcher.ts), [live tile behavior](src/launcher.ts), [grid editor](src/layout.ts) and [stylesheet](src/deck.css).
+
+| Build | Where the tiles come from | Where layout changes go |
+| --- | --- | --- |
+| GitHub Pages | Fictional examples from `src/skins.ts` | This browser |
+| Signed-in launcher | The owner's catalog and highlights on an authenticated host | The owner's account, with a prompt for conflicting edits |
+
+Use the eye button to switch between **Live tiles**, **Show details** and **Logos only**. With reduced motion, highlights remain readable without animation.
+
+The [owner build guide](docs/owner.md) covers the private inputs and release process. The public checks exercise the worker with fictional data. GitHub Pages receives only the static build.
+
 ## Create your first tile
 
 In [`src/skins.ts`](src/skins.ts), replace the entire Atlas entry, including its trailing comma, with the tile below. Change the URL to a public destination of your own.

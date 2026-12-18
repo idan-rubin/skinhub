@@ -55,6 +55,4 @@ export function layoutFor(skins: readonly Skin[]): Layout {
     throw Error("Tiles must fit the grid without overlap");
   return layout;
 }
-export function flipSideways(square: boolean, random = Math.random) {
-  return square && random() < 0.5;
-}
+export { flipSideways } from "./views.ts";

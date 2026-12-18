@@ -11,3 +11,6 @@ coverage/
 *.log
 .openai/
 .sites-runtime/
+
+# Local inputs for the separate authenticated deployment
+worker/web/brand/

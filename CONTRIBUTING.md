@@ -14,8 +14,9 @@ npm run dev
 - Edit [the sample skins](src/skins.ts) to change tiles.
 - Extend [the artwork](scripts/art.ts) and [allowed motifs](src/config.ts) together.
 - [Grid validation](src/grid.ts) and [editor logic](src/layout.ts) handle saved positions, resizing and responsive folding.
-- [The app](src/app.ts) controls live turns, previews and motion preferences. [The stylesheet](src/deck.css) draws the glass surfaces and edit guides.
+- [The launcher](src/launcher.ts) controls live turns and motion preferences. [The demo](src/app.ts) supplies local previews and browser storage. [The stylesheet](src/deck.css) draws the glass surfaces and edit guides.
 - [The asset list](scripts/assets.ts) controls what goes into `dist/`. Keep generated files out of Git. The [Pages check](scripts/check-pages.ts) verifies the build before deployment.
+- [The owner build](docs/owner.md) uses the same launcher with [account sync](worker/sync.ts). Exercise this path with the bundled test fixtures. Keep all real owner inputs outside the repository.
 
 ## Before opening a pull request
 

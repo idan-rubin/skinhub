@@ -1,0 +1,212 @@
+button.tile {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  text-align: left;
+}
+.tile {
+  font-size: inherit;
+  container-type: inline-size;
+}
+.scene,
+.glyph {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.scene {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.glyph {
+  inset: 8% 10% 18%;
+  width: 80%;
+  height: 74%;
+  filter: drop-shadow(0 3px 0 #020a2633) drop-shadow(0 9px 9px #02081b47);
+  transform: translate(var(--dx), var(--dy));
+}
+.small .glyph {
+  width: 68%;
+  height: 63%;
+  inset: 7% 16% auto;
+}
+.tile:not(.small) .label {
+  font-weight: 520;
+  font-size: clamp(1rem, 1.75vw, 1.23rem);
+  text-shadow: 0 1px 4px #000b;
+}
+.tile .icon-face::after {
+  background: linear-gradient(#04052000 71%, #05092166);
+}
+.mountains {
+  --accent: #1865a3;
+  --deep: #04275c;
+  --hot: #35eed2;
+}
+.mountains .icon-face,
+.art.mountains {
+  background:
+    radial-gradient(ellipse at 72% 41%, #a6fff9, transparent 43%),
+    linear-gradient(160deg, #084593, #00b5c6 55%, #f9fdbf);
+}
+.sail {
+  --accent: #c84057;
+  --hot: #ffbd94;
+  --deep: #520e62;
+}
+.sail .icon-face,
+.art.sail {
+  background:
+    radial-gradient(ellipse at 68% 45%, #fff79a, transparent 39%),
+    linear-gradient(160deg, #c23876, #fd6664 40%, #ffba6a 69%);
+}
+.record {
+  --accent: #d52b56;
+  --hot: #fc9387;
+  --deep: #6a0b49;
+}
+.plant {
+  --accent: #087761;
+  --hot: #76e58a;
+  --deep: #00453e;
+}
+.mail {
+  --accent: #de4d14;
+  --hot: #ffd778;
+  --deep: #a82835;
+}
+.clock {
+  --accent: #0487b8;
+  --hot: #61e3ff;
+  --deep: #093d98;
+}
+.camera {
+  --accent: #2357ce;
+  --hot: #39a6ff;
+  --deep: #272582;
+}
+.moon {
+  --accent: #42499e;
+  --hot: #999eff;
+  --deep: #191053;
+}
+.planet {
+  --accent: #722fb3;
+  --hot: #ce8dff;
+  --deep: #330e83;
+}
+footer {
+  color: #dbe2f8;
+  font-weight: 450;
+}
+footer a {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+footer a:hover {
+  color: #fff;
+}
+dialog {
+  width: min(23rem, 92vw);
+  color: #fff;
+  border: 1px solid #ffffff44;
+  border-radius: 1rem;
+  background: #131832;
+  padding: 1.25rem;
+  box-shadow: 0 12px 56px #0008;
+}
+dialog::backdrop {
+  background: #05081bba;
+  backdrop-filter: blur(14px);
+}
+dialog .art {
+  position: relative;
+  aspect-ratio: 2;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: linear-gradient(
+    140deg,
+    var(--hot),
+    var(--accent) 45%,
+    var(--deep)
+  );
+}
+dialog .art .glyph {
+  height: 86%;
+  top: 7%;
+}
+dialog h2 {
+  font-size: 2rem;
+  letter-spacing: -0.04em;
+  margin-top: 0.6rem;
+}
+dialog ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1.2rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+dialog li {
+  border-top: 1px solid #fff3;
+  padding: 0.6rem 0;
+}
+dialog button {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-off) .tile:where(:hover, :focus-visible) .glyph {
+    animation: nod 0.48s ease-in-out;
+  }
+  @keyframes nod {
+    40% {
+      rotate: -6deg;
+      scale: 1.05;
+    }
+    75% {
+      rotate: 2deg;
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body::before,
+  .editing header {
+    background: #090d20;
+  }
+  .face {
+    background: var(--accent);
+  }
+  .face::after,
+  .face::before {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  footer {
+    font-size: 0.88rem;
+    gap: 0.75rem;
+  }
+  .small .label {
+    font-size: clamp(0.75rem, 3.6vw, 0.9rem);
+  }
+  .skin-brand {
+    font-size: 1.6rem;
+  }
+  .editing .skin-brand {
+    font-size: 1.28rem;
+  }
+  .editing .skin-brand img {
+    width: 1.7rem;
+  }
+}
+@media (max-width: 360px) {
+  .editing .skin-brand img {
+    display: none;
+  }
+  .actions button {
+    min-height: 2.75rem;
+  }
+}
