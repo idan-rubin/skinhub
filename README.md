@@ -6,6 +6,14 @@
 
 ![Nine sample tiles including a mountain lake, a turntable, a potted plant and a sailboat at sunset](https://raw.githubusercontent.com/idan-rubin/skinhub/main/docs/images/desktop.png)
 
+## A love letter to Zune
+
+On Zune, even the type had rhythm. An artist’s name could glide past the edge of the screen and make a pocket-sized player feel bigger than it was. It felt avant-garde then. It still does.
+
+Thank you to [Eric Braff](https://vimeo.com/user52657022) for bringing those words to life through motion, to [Jeff Fong](https://blogs.windows.com/windowsexperience/2012/05/16/windows-phone-designer-is-named-one-of-countrys-most-creative/) for leading the design of the Zune HD interface, and to [Bill Flora](https://dub.uw.edu/seminars/2023-06-28.html) for helping shape Zune’s visual language. From our lowercase name to the gentle turn of a tile, skinhub is a tribute to [the whole Zune design team](https://www.chicagoathenaeum.org/assets/GDA2016_B/GOOD_DESIGN_2010_winners_list.pdf#page=2).
+
+[See the early menus and motion studies](https://davidvkimball.com/posts/everything-we-know-about-microsofts-metro-design-language#zune-where-it-started-to-look-like-metro) · [Explore the player and desktop app](https://www.heysroons.com/projects/zune-music-player)
+
 ## Try it in a minute
 
 1. Open **Orbit** to read its sample updates. Close it and choose **Edit**.
