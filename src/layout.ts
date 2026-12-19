@@ -13,6 +13,7 @@ import {
   type Size,
   type Rect,
 } from "./grid.ts";
+import { canonical, validLayout } from "./grid.ts";
 
 type Drag = {
   tile: HTMLElement;
@@ -125,25 +126,10 @@ function setBounds(element: HTMLElement, t: Rect) {
   element.style.setProperty("--h", String(height(t)));
 }
 
-export type LayoutStorage = (options: {
-  fallback: Layout;
-  edit: HTMLElement;
-  status: HTMLElement;
-  notice: HTMLElement;
-  isEditing: () => boolean;
-  restore: (layout: Layout) => void;
-}) => {
-  initial: Layout;
-  start?(): void;
-  begin?(): void;
-  refresh?(): Promise<void>;
-  save(layout: Layout): void | Promise<void>;
-};
-
 export function installEditor(
   deck: HTMLElement,
-  defaults: (cols: 4 | 8) => Layout,
-  storage: LayoutStorage,
+  defaults: Layout,
+  storageKey: string,
   onModeChange: (active: boolean) => void,
   quiet: () => boolean,
 ) {
@@ -163,7 +149,7 @@ export function installEditor(
   const narrow = matchMedia("(max-width: 800px)");
   const columns = (): 4 | 8 => (narrow.matches ? 4 : 8);
   const links = [...deck.querySelectorAll<HTMLElement>(".tile")];
-  const id = (tile: HTMLElement) => tile.dataset.skin || tile.dataset.tool!;
+  const id = (tile: HTMLElement) => tile.dataset.skin!;
   const items = new Map(links.map((tile) => [id(tile), tile]));
   const urls = new Map(links.map((tile) => [tile, tile.getAttribute("href")!]));
   const label = (tile: HTMLElement) =>
@@ -171,25 +157,20 @@ export function installEditor(
   const mark = document.createElement("div");
   mark.className = "drop-mark";
   mark.setAttribute("aria-hidden", "true");
-  let saved = defaults(columns()),
+  let saved = defaults,
     editing = false,
     selected: HTMLElement | null = null,
     drag: Drag | null = null,
     frame = 0,
     skipClick = false;
-  const account = storage({
-    fallback: saved,
-    edit,
-    status,
-    notice,
-    isEditing: () => editing,
-    restore(layout) {
-      saved = draft = layout;
-      render();
-      onModeChange(false);
-    },
-  });
-  saved = account.initial;
+  try {
+    const local: unknown = JSON.parse(
+      localStorage.getItem(storageKey) ?? "null",
+    );
+    if (validLayout(local, [...items.keys()])) saved = canonical(local);
+  } catch {
+    // Storage is optional in an embedded or private browser.
+  }
   let draft = saved,
     view = fit(saved, columns()),
     rows = 0;
@@ -199,14 +180,6 @@ export function installEditor(
   function drawGrid() {
     deck.querySelectorAll(".guide").forEach((cell) => cell.remove());
     const used = bottom(view.tiles);
-    // The Workbench sits in the lower right when it fits and below otherwise.
-    const corner: Rect = { x: 4, y: used - 2, size: "wide" };
-    const dock =
-      !editing &&
-      view.cols === 8 &&
-      used >= 2 &&
-      !view.tiles.some((t) => overlaps(t, corner));
-    deck.parentElement!.classList.toggle("docked", dock);
     if (!editing) return;
     rows = Math.min(gridRows, Math.max(4, used + 1));
     const cells = document.createDocumentFragment();
@@ -322,24 +295,29 @@ export function installEditor(
   }
   edit.hidden = false;
   edit.addEventListener("click", () => {
-    account.begin?.();
     mode(true);
   });
   cancel.addEventListener("click", () => {
     draft = saved;
     mode(false);
-    void account.refresh?.();
   });
   reset.addEventListener("click", () => {
     stopDrag();
-    draft = defaults(columns());
+    draft = defaults;
     render(true);
     select(null, "Original layout restored. Choose Done to save.");
   });
   done.addEventListener("click", () => {
     saved = draft;
     mode(false);
-    void account.save(saved);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(canonical(saved)));
+      status.textContent = "";
+      notice.textContent = "Layout saved in this browser.";
+    } catch {
+      status.textContent =
+        "Storage is unavailable. Your layout will last until you reload.";
+    }
   });
 
   function apply(tile: HTMLElement, patch: Partial<Rect>, keep = false) {
@@ -559,5 +537,4 @@ export function installEditor(
     render();
   });
   render();
-  account.start?.();
 }

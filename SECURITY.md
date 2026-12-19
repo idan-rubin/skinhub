@@ -21,9 +21,3 @@ The browser stores layout coordinates, sizes, tile IDs and a pause preference on
 ## How changes reach visitors
 
 Pull requests run source and type checks, layout and configuration tests, dependency review, an npm audit, and CodeQL analysis. GitHub Actions use commit pins and read-only permissions by default. The Pages build outputs an explicit list of static assets. Only the deployment job can publish a Pages artifact from `main`.
-
-## Authenticated deployment
-
-The optional worker relies on a trusted host that authenticates visitors, restricts the entire site to one owner and authorizes service requests. The host must supply the visitor identity itself and strip any client-supplied identity header. The highlight feed and its service tools are scoped to the deployment. Never expose this worker on an unrestricted origin.
-
-Review changes to the worker, release scripts, dependencies and database migrations before merging. Build in a separate, access-controlled checkout. Keep site credentials, the board profile, brand files, account data and generated owner bundles out of public repositories, logs and Pages artifacts. The [release guide](docs/owner.md) describes how to verify a deployment.

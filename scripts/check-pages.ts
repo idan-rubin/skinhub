@@ -33,14 +33,10 @@ checkReferences(
 for (const name of modules) {
   const file = name + ".js";
   const source = await readFile("dist/" + file, "utf8");
-  assert.doesNotMatch(
-    source,
-    /\/api\/(?:layout|tiles)|oai-authenticated-user-id|\.openai\//,
-  );
   checkReferences(
     file,
     source,
-    /^(?:import|export)\s+(?:[^;]*?\s+from\s+)?["']([^"']+)["']/gm,
+    /^import\s+(?:[^;]*?\s+from\s+)?["']([^"']+)["']/gm,
   );
 }
 

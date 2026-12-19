@@ -12,7 +12,6 @@ export const skins: Skin[] = [
     highlights: [
       "Follow the ridge to Glass Lake",
       "Camp under the northern lights",
-      "Catch sunrise at the summit",
     ],
   },
   {
