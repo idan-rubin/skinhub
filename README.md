@@ -4,7 +4,9 @@
 
 [Try the interactive demo](https://idan-rubin.github.io/skinhub/) · [Create your first tile](#create-your-first-tile) · [Build a skin](https://github.com/idan-rubin/agentic-skins)
 
-![Nine sample tiles including a mountain lake, a turntable, a potted plant and a sailboat at sunset](https://raw.githubusercontent.com/idan-rubin/skinhub/main/docs/images/desktop.png)
+![Sample skinhub with a wide Theater tile showing curtain time, three medium tiles for Apartments, Restaurants and Volunteering, four small shortcuts and a Workbench of links](docs/images/personal.png)
+
+*One way to set up skinhub. This mockup adds a custom Workbench for quick links. The [public demo](https://idan-rubin.github.io/skinhub/) uses a different set of tiles.*
 
 ## A love letter to Zune
 
@@ -15,6 +17,8 @@ Thank you to [Eric Braff](https://vimeo.com/user52657022) for bringing those wor
 [See the early menus and motion studies](https://davidvkimball.com/posts/everything-we-know-about-microsofts-metro-design-language#zune-where-it-started-to-look-like-metro) · [Explore the player and desktop app](https://www.heysroons.com/projects/zune-music-player)
 
 ## Try it in a minute
+
+[See the demo layout](docs/images/desktop.png)
 
 1. Open **Orbit** to read its sample updates. Close it and choose **Edit**.
 2. Pick **Mixtape**, choose **Wide**, then drag the tile to a new position. Neighboring tiles make room. Leave a gap if you like.
