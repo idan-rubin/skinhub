@@ -1,9 +1,11 @@
 import { installEditor } from "./layout.ts";
 import { skins } from "./skins.ts";
-import { layoutFor, flipSideways } from "./config.ts";
+import { layoutFor, flipSideways, firstHighlight } from "./config.ts";
 const deck = document.querySelector<HTMLElement>(".deck")!;
 const dialog = document.querySelector("dialog")!;
 const motion = document.querySelector<HTMLButtonElement>("#motion")!;
+const toggle = dialog.querySelector<HTMLButtonElement>("#toggle")!;
+const saveStatus = dialog.querySelector<HTMLElement>("#save-status")!;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const storageKey = "skinhub:" + location.pathname;
 let editing = false,
@@ -13,12 +15,18 @@ try {
   paused = localStorage.getItem(storageKey + ":paused") === "true";
 } catch {}
 const tiles = Array.from(deck.querySelectorAll<HTMLElement>(".tile")).map(
-  (tile, index) => ({
-    tile,
-    skin: skins[index],
-    offset: 0,
-    highlight: tile.querySelector<HTMLElement>(".highlight")!,
-  }),
+  (tile, index) => {
+    const skin = skins[index];
+    const key = storageKey + ":action:" + skin.id;
+    let checked = false;
+    if (skin.toggle) {
+      try {
+        checked = localStorage.getItem(key) === "true";
+      } catch {}
+    }
+    const highlight = tile.querySelector<HTMLElement>(".highlight")!;
+    return { tile, skin, key, checked, offset: 0, highlight };
+  },
 );
 // Keep the hit area fixed. Only the pane, light and emblem follow the pointer.
 
@@ -41,7 +49,7 @@ deck.addEventListener("pointermove", (event) => {
     editing ||
     paused ||
     reduce.matches ||
-    tile.classList.contains("show-peek")
+    tile.matches(".show-peek, .pinned:not(.small)")
   )
     return;
   trackingTile = tile;
@@ -68,7 +76,7 @@ let next: ReturnType<typeof setTimeout> | undefined;
 function cycle() {
   const candidates = tiles.filter(
     ({ tile, skin }) =>
-      !tile.classList.contains("small") && skin.highlights.length,
+      !tile.matches(".small, .pinned") && skin.highlights.length,
   );
   if (!candidates.length) return;
   const item = candidates[turn++ % candidates.length];
@@ -77,8 +85,10 @@ function cycle() {
     next = setTimeout(cycle, 1800);
     return;
   }
-  highlight.textContent =
-    skin.highlights[item.offset++ % skin.highlights.length];
+  const index = item.offset++ % skin.highlights.length;
+  highlight.textContent = index
+    ? skin.highlights[index]
+    : firstHighlight(skin, item.checked);
   tile.classList.toggle(
     "sideways",
     flipSideways(tile.classList.contains("medium")),
@@ -95,14 +105,18 @@ function sync() {
   const quiet =
     paused || editing || reduce.matches || document.hidden || dialog.open;
   document.documentElement.classList.toggle("motion-off", quiet);
-  for (const { tile } of tiles) tile.classList.remove("show-peek");
+  for (const { tile, highlight, skin, checked } of tiles) {
+    tile.classList.remove("show-peek");
+    highlight.textContent = firstHighlight(skin, checked);
+  }
   const label = paused ? "Play tiles" : "Pause tiles";
   motion.hidden = editing || reduce.matches;
   motion.setAttribute("aria-label", label);
   motion.querySelector("span")!.textContent = label;
   if (!quiet) next = setTimeout(cycle, 3200);
 }
-for (const { tile, skin } of tiles) {
+for (const item of tiles) {
+  const { tile, skin, highlight } = item;
   if (skin.url) continue;
   tile.addEventListener("click", () => {
     if (editing) return;
@@ -111,17 +125,37 @@ for (const { tile, skin } of tiles) {
     art.className = "art " + skin.art;
     art.replaceChildren(tile.querySelector("svg")!.cloneNode(true));
     dialog.querySelector("ul")!.replaceChildren(
-      ...skin.highlights.map((text) => {
+      ...skin.highlights.map((text, index) => {
         const li = document.createElement("li");
-        li.textContent = text;
+        li.textContent = index ? text : firstHighlight(skin, item.checked);
+        if (!index && skin.toggle) li.setAttribute("aria-live", "polite");
         return li;
       }),
     );
+    saveStatus.textContent = "";
+    toggle.hidden = !skin.toggle;
+    toggle.onclick = null;
+    if (skin.toggle) {
+      toggle.textContent = skin.toggle.label;
+      toggle.setAttribute("aria-pressed", String(item.checked));
+      toggle.onclick = () => {
+        item.checked = !item.checked;
+        toggle.setAttribute("aria-pressed", String(item.checked));
+        const text = firstHighlight(skin, item.checked);
+        highlight.textContent = text;
+        dialog.querySelector("li")!.textContent = text;
+        try {
+          localStorage.setItem(item.key, String(item.checked));
+        } catch {
+          saveStatus.textContent = "This change will last until you reload.";
+        }
+      };
+    }
     dialog.showModal();
     sync();
   });
 }
-dialog.querySelector("button")!.addEventListener("click", () => dialog.close());
+dialog.querySelector("#close")!.addEventListener("click", () => dialog.close());
 dialog.addEventListener("close", sync);
 motion.addEventListener("click", () => {
   paused = !paused;

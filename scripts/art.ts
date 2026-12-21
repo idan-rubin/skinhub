@@ -1,4 +1,6 @@
 import { el } from "./element.ts";
+import { banner } from "./banners.ts";
+import { isPaperSymbol, symbol as paperSymbol } from "./symbols.ts";
 import type { Skin } from "../src/config.ts";
 
 const path = (d: string, fill: string, opacity = 1) =>
@@ -140,7 +142,9 @@ function landscape(sea: boolean) {
     ),
   ];
 }
-function symbol(art: Skin["art"]) {
+function symbol(
+  art: Exclude<Skin["art"], "fox" | "pick" | Parameters<typeof paperSymbol>[0]>,
+) {
   switch (art) {
     case "sail":
     case "mountains":
@@ -257,6 +261,8 @@ function symbol(art: Skin["art"]) {
   }
 }
 export function graphic(art: Skin["art"]) {
+  if (art === "fox" || art === "pick") return banner(art);
+  if (isPaperSymbol(art)) return paperSymbol(art);
   const scene = art === "sail" || art === "mountains";
   return el(
     "svg",

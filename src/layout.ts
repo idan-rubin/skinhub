@@ -143,6 +143,7 @@ export function installEditor(
     help = $("#edit-help"),
     instructions = $("#instructions");
   const picker = $("#sizes"),
+    pin = $("#pin"),
     notice = $("#announce"),
     status = $("#layout-status");
   const hint = instructions.textContent;
@@ -210,6 +211,10 @@ export function installEditor(
       const tile = items.get(t.id)!;
       for (const size of Object.keys(sizes))
         tile.classList.toggle(size, size === t.size);
+      tile.classList.toggle(
+        "pinned",
+        !!t.pinned && !!tile.querySelector(".highlight")?.textContent,
+      );
       setBounds(tile, t);
     }
     if (sorted.some((t, i) => items.get(t.id)! !== order[i]))
@@ -253,9 +258,14 @@ export function installEditor(
     for (const link of links)
       link.setAttribute("aria-pressed", String(link === tile));
     picker.hidden = !tile;
+    pin.hidden =
+      !tile ||
+      current(tile).size === "small" ||
+      !tile.querySelector(".highlight")?.textContent;
     instructions.classList.toggle("has-tile", !!tile);
     instructions.textContent = tile ? label(tile) : hint;
     if (tile) {
+      pin.setAttribute("aria-pressed", String(!!current(tile).pinned));
       picker.setAttribute("aria-label", label(tile) + " size");
       for (const b of picker.querySelectorAll("button")) {
         b.setAttribute(
@@ -344,6 +354,20 @@ export function installEditor(
     const size = (e.target as Element).closest<HTMLElement>("[data-size]")
       ?.dataset.size;
     if (selected && isSize(size)) apply(selected, { size }, true);
+  });
+  pin.addEventListener("click", () => {
+    if (!selected) return;
+    const pinned = !current(selected).pinned;
+    const key = id(selected);
+    draft = {
+      ...draft,
+      tiles: draft.tiles.map((t) => (t.id === key ? { ...t, pinned } : t)),
+    };
+    render();
+    select(
+      selected,
+      label(selected) + (pinned ? " update pinned." : " update unpinned."),
+    );
   });
   function choose(tile: HTMLElement) {
     if (!selected || tile === selected) {
