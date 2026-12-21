@@ -4,9 +4,9 @@
 
 [Try the interactive demo](https://idan-rubin.github.io/skinhub/) · [Create your first tile](#create-your-first-tile) · [Build a skin](https://github.com/idan-rubin/agentic-skins)
 
-![Sample skinhub with a wide Theater tile showing curtain time, three medium tiles for Apartments, Restaurants and Volunteering, four small shortcuts and a Workbench of links](docs/images/personal.png)
+![A fictional dad’s skinhub. Nine tiles show their logos. Restaurants has turned over to suggest dumplings five minutes from the pool after swim class.](docs/images/personal.png)
 
-*One way to set up skinhub. This mockup adds a custom Workbench for quick links. The [public demo](https://idan-rubin.github.io/skinhub/) uses a different set of tiles.*
+*In this mockup, the Restaurants tile flips from a bowl of noodles to a dinner idea for a dad taking his daughter to swim class. The [public demo](https://idan-rubin.github.io/skinhub/) uses different sample tiles.*
 
 ## A love letter to Zune
 
