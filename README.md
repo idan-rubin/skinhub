@@ -4,6 +4,8 @@
 
 [Try the interactive demo](https://idan-rubin.github.io/skinhub/) · [Create your first tile](#create-your-first-tile) · [Build a skin](https://github.com/idan-rubin/agentic-skins)
 
+https://github.com/user-attachments/assets/eb09342a-75c3-4f62-8a90-d320c4f96e9f
+
 *Soundcheck at seven. A shoebox by Monday. Watch Nina’s Band and Kindergarten tiles flip while Restaurants and Today stay in view. The [public demo](https://idan-rubin.github.io/skinhub/) uses different sample tiles.*
 
 ## A love letter to Zune
