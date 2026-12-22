@@ -4,9 +4,7 @@
 
 [Try the interactive demo](https://idan-rubin.github.io/skinhub/) · [Create your first tile](#create-your-first-tile) · [Build a skin](https://github.com/idan-rubin/agentic-skins)
 
-![A fictional dad’s skinhub. Nine tiles show their logos. Restaurants has turned over to suggest dumplings five minutes from the pool after swim class.](docs/images/personal.png)
-
-*In this mockup, the Restaurants tile flips from a bowl of noodles to a dinner idea for a dad taking his daughter to swim class. The [public demo](https://idan-rubin.github.io/skinhub/) uses different sample tiles.*
+*Soundcheck at seven. A shoebox by Monday. Watch Nina’s Band and Kindergarten tiles flip while Restaurants and Today stay in view. The [public demo](https://idan-rubin.github.io/skinhub/) uses different sample tiles.*
 
 ## A love letter to Zune
 
