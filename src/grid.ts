@@ -6,7 +6,7 @@ export const maxTiles = 32;
 export const gridRows = 3 * maxTiles;
 export type Size = keyof typeof sizes;
 export type Rect = { size: Size; x: number; y: number };
-export type Tile = Rect & { id: string };
+export type Tile = Rect & { id: string; pinned?: boolean };
 export type Layout = { cols: 4 | 8; tiles: Tile[] };
 export const byPosition = (a: Rect, b: Rect) => a.y - b.y || a.x - b.x;
 export const width = (t: Rect) => sizes[t.size][0],
@@ -47,6 +47,7 @@ export function validLayout(
         t &&
         typeof t.size === "string" &&
         Object.hasOwn(sizes, t.size) &&
+        (t.pinned === undefined || typeof t.pinned === "boolean") &&
         Number.isInteger(t.x) &&
         t.x >= 0 &&
         t.x + width(t) <= cols &&
@@ -72,7 +73,13 @@ export function canonical(layout: Layout): Layout {
   return {
     cols: layout.cols,
     tiles: layout.tiles
-      .map(({ id, x, y, size }) => ({ id, x, y, size }))
+      .map(({ id, x, y, size, pinned }) => ({
+        id,
+        x,
+        y,
+        size,
+        ...(pinned && { pinned }),
+      }))
       .sort(byPosition),
   };
 }

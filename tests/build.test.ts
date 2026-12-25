@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { page } from "../scripts/page.ts";
-import { layoutFor, type Skin } from "../src/config.ts";
+import {
+  artwork,
+  firstHighlight,
+  layoutFor,
+  type Skin,
+} from "../src/config.ts";
 import { skins } from "../src/skins.ts";
 const sample: Skin = {
   id: "sample",
@@ -65,6 +70,61 @@ test("the configured launcher builds with relative assets and an explicit policy
     html.match(/<(?:a|button) [^>]*data-skin=/g)?.length,
     skins.length,
   );
-  for (const name of ["edit", "cancel", "done", "reset", "motion", "sizes"])
+  for (const name of [
+    "edit",
+    "cancel",
+    "done",
+    "reset",
+    "motion",
+    "sizes",
+    "pin",
+    "toggle",
+  ])
     assert.ok(html.includes('id="' + name + '"'));
+});
+
+test("pinned updates render as accessible text before the first turn", () => {
+  const skin = { ...sample, highlights: ["Up & away", "Next"], pinned: true };
+  const html = page([skin]);
+  assert.match(html, /class="tile sail wide pinned"/);
+  assert.match(html, /aria-describedby="update-sample"/);
+  assert.match(html, /id="update-sample">Up &amp; away<\/span>/);
+  assert.deepEqual(layoutFor([skin]).tiles, [
+    { id: "sample", size: "wide", x: 0, y: 0, pinned: true },
+  ]);
+});
+
+test("a local action changes only the first update and can be undone", () => {
+  const toggle = { label: "Arrived", highlight: "Back at the dock" };
+  const skin = { ...sample, toggle };
+  assert.equal(firstHighlight(skin, true), toggle.highlight);
+  assert.equal(firstHighlight(skin, false), sample.highlights[0]);
+  assert.equal(firstHighlight(sample, true), sample.highlights[0]);
+  assert.equal(firstHighlight({ ...sample, highlights: [] }, false), "");
+  for (const invalid of [
+    { ...skin, url: "https://example.org" },
+    { ...skin, highlights: [] },
+    { ...skin, toggle: { ...toggle, label: " " } },
+    { ...skin, toggle: { ...toggle, highlight: " " } },
+    { ...sample, pinned: true, highlights: [] },
+  ])
+    assert.throws(() => layoutFor([invalid]));
+});
+
+test("all artwork renders on repeated tiles with shared, unique paint references", () => {
+  for (const art of artwork) {
+    const html = page([
+      { ...sample, art },
+      { ...sample, art, id: "second", x: 4 },
+    ]);
+    assert.equal(
+      html.match(/<svg [^>]*class="(?:glyph|scene)/g)?.length,
+      2,
+      art,
+    );
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const [, id] of html.matchAll(/url\(#([^)]+)\)/g))
+      assert.ok(ids.includes(id));
+  }
 });

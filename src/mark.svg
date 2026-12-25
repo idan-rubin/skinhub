@@ -1,1 +1,17 @@
-<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="13" fill="#151921"/><path fill="#ec74af" d="M11 13h42v18H11z"/><path fill="#67cdda" d="M11 35h20v18H11z"/><path fill="#a795fc" d="M35 35h18v7H35z"/><path fill="#b1e68c" d="M35 46h18v7H35z"/><path fill="#fff" opacity=".22" d="M11 13h42v2H11zM11 35h20v2H11zM35 35h18v1H35zM35 46h18v1H35z"/></svg>
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="case" x2=".6" y2="1">
+      <stop stop-color="#302b3d"/><stop offset="1" stop-color="#181925"/>
+    </linearGradient>
+    <linearGradient id="light" x2=".1" y2="1">
+      <stop stop-color="#f774c2"/><stop offset=".6" stop-color="#db91e5"/>
+      <stop offset="1" stop-color="#23e7df"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="13" fill="url(#case)"/>
+  <rect x="10" y="12" width="44" height="40" rx="2" fill="url(#light)"/>
+  <path d="M32 52H54V36Z" fill="#ffdb42"/>
+  <rect x="11" y="12" width="42" height="39" rx="11" fill="url(#case)"/>
+  <path d="M21 26q2-6 5 0m12 0q2-6 5 0" stroke="#fff" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M23 33c2 9 15 9 18 0" stroke="#ff87c6" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+</svg>

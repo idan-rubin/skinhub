@@ -1,6 +1,21 @@
-import { maxTiles, validLayout, type Layout, type Tile } from "./grid.ts";
+import {
+  canonical,
+  maxTiles,
+  validLayout,
+  type Layout,
+  type Tile,
+} from "./grid.ts";
 
 export const artwork = [
+  "fox",
+  "nest",
+  "ginkgo",
+  "heart",
+  "fish",
+  "book",
+  "bowl",
+  "sunrise",
+  "pick",
   "mountains",
   "record",
   "plant",
@@ -15,6 +30,8 @@ export type Skin = Tile & {
   title: string;
   art: (typeof artwork)[number];
   highlights: readonly string[];
+  /** A local preview action replaces the first highlight while checked. */
+  toggle?: { label: string; highlight: string };
   /** Omit to show a built-in preview. Supply a public HTTPS URL to open an app. */
   url?: string;
 };
@@ -36,6 +53,15 @@ export function layoutFor(skins: readonly Skin[]): Layout {
       )
     )
       throw Error("Highlights must contain text");
+    if ((skin.pinned || skin.toggle) && !skin.highlights.length)
+      throw Error("Pinned updates and actions need a highlight");
+    if (
+      skin.toggle &&
+      (skin.url || !skin.toggle.label.trim() || !skin.toggle.highlight.trim())
+    )
+      throw Error(
+        "Provide a label and an updated highlight for a preview tile",
+      );
     if (skin.url !== undefined) {
       const target = new URL(skin.url);
       if (
@@ -47,13 +73,15 @@ export function layoutFor(skins: readonly Skin[]): Layout {
         throw Error("Use a public HTTPS URL without credentials");
     }
   }
-  const layout: Layout = {
-    cols: 8,
-    tiles: skins.map(({ id, x, y, size }) => ({ id, x, y, size })),
-  };
+  const layout: Layout = { cols: 8, tiles: [...skins] };
   if (!validLayout(layout, ids))
     throw Error("Tiles must fit the grid without overlap");
-  return layout;
+  return canonical(layout);
+}
+export function firstHighlight(skin: Skin, checked: boolean) {
+  return checked && skin.toggle
+    ? skin.toggle.highlight
+    : (skin.highlights[0] ?? "");
 }
 export function flipSideways(square: boolean, random = Math.random) {
   return square && random() < 0.5;

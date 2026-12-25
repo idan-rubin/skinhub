@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
   background: #090d20;
   color: #fff;
   font-family:
@@ -53,7 +54,7 @@ header {
 .skin-brand {
   gap: clamp(0.5rem, 1vw, 0.75rem);
   font-size: clamp(1.55rem, 7vw, 2.4rem);
-  font-weight: 550;
+  font-weight: 680;
   line-height: 1;
   letter-spacing: -0.05em;
   color: #f7f9ff;
@@ -111,6 +112,28 @@ button:hover {
 #edit {
   gap: 0.44rem;
 }
+#edit::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  clip-path: polygon(
+    1% 99%,
+    7% 71%,
+    74% 4%,
+    82% 1%,
+    100% 19%,
+    96% 26%,
+    29% 93%,
+    1% 99%,
+    12% 87%,
+    24% 84%,
+    75% 33%,
+    66% 24%,
+    15% 75%,
+    12% 87%
+  );
+}
 #done {
   background: #e5f7ff;
   color: #13204c;
@@ -122,6 +145,7 @@ button:hover {
 }
 #edit-help {
   width: 100%;
+  flex-wrap: wrap;
   gap: 0.75rem;
   min-height: 3rem;
   color: #f3f4ff;
@@ -161,6 +185,29 @@ button:hover {
   background: #baf2ff;
   color: #082338;
 }
+#pin,
+#toggle {
+  gap: 0.4rem;
+}
+#pin::before,
+#toggle::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+  line-height: 1;
+}
+:is(#pin, #toggle)[aria-pressed="true"] {
+  background: #baf2ff;
+  color: #082338;
+}
+:is(#pin, #toggle)[aria-pressed="true"]::before {
+  content: "✓";
+}
 #sizes button:hover:not([aria-pressed="true"]) {
   background: #effbff23;
 }
@@ -190,12 +237,16 @@ button:hover {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@media (max-width: 620px) {
+@media (max-width: 800px) {
   #edit-help {
     gap: 0.3rem;
   }
   #sizes {
-    flex: 1;
+    flex: 1 0 100%;
+  }
+  #pin {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.88rem;
   }
   #sizes button {
     flex: 1;
@@ -360,7 +411,8 @@ a {
   transform: translateZ(-2.5px) translateY(var(--lift)) rotateX(var(--pitch))
     rotateY(var(--yaw)) rotate3d(var(--axis), var(--flip));
 }
-.tile.show-peek {
+.tile.show-peek,
+.tile.pinned:not(.small) {
   --flip: -180deg;
 }
 .pane::before,
@@ -479,24 +531,38 @@ a {
   left: 0.83rem;
   right: 0.25rem;
   line-height: 1.08;
-  font-size: clamp(0.92rem, 1.55vw, 1.1rem);
+  font-size: clamp(1rem, 1.75vw, 1.23rem);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 4px #0009;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  text-shadow: 0 1px 4px #000b;
+  font-weight: 390;
+  letter-spacing: -0.01em;
 }
 .small .label {
   font-size: clamp(0.76rem, 1.35vw, 0.9rem);
   left: 0.49rem;
   bottom: 0.47rem;
 }
-.peek-face {
+.tile .peek-face {
   transform: rotate3d(var(--axis), 180deg) translateZ(2.5px);
-  padding: 1rem 1rem 2.55rem;
+  padding: 6% 9% 17%;
   justify-content: flex-start;
-  background-color: var(--deep);
+  background: var(--ink, var(--deep));
+  box-shadow:
+    var(--rim),
+    0 3px 9px #02030e66;
+}
+.tile.wide .peek-face {
+  padding: 4% 6% 9%;
+}
+.tile .peek-face::before,
+.tile .peek-face::after {
+  display: none;
+}
+.tile .peek-face .label,
+.tile .peek-face .highlight {
+  text-shadow: none;
 }
 footer {
   justify-content: space-between;
@@ -517,12 +583,7 @@ footer {
     font-size: 1rem;
   }
   .small .label {
-    font-size: clamp(0.73rem, 3.25vw, 0.94rem);
-  }
-  .medium .peek-face {
-    padding-inline: 0.7rem;
-  }
-  .small .label {
+    font-size: clamp(0.68rem, 15cqi, 0.94rem);
     left: 0.32rem;
     bottom: 0.4rem;
   }
@@ -546,7 +607,7 @@ footer {
   .pane {
     transition: transform 0.66s cubic-bezier(0.34, 0.05, 0.25, 1);
   }
-  .tile:is(.tracking, :focus-visible):not(.show-peek) {
+  .tile:is(.tracking, :focus-visible):not(.show-peek, .pinned) {
     --lift: -3px;
     z-index: 3;
   }
@@ -640,7 +701,8 @@ footer {
   box-shadow: 0 0 20px #7edfff4a;
 }
 .editing .tile.drag-source .pane {
-  transform: translate(var(--drag-x), var(--drag-y)) scale(0.92);
+  transform: translate(var(--drag-x), var(--drag-y)) scale(0.92)
+    rotate3d(var(--axis), var(--flip));
   opacity: 0.7;
 }
 
@@ -766,11 +828,6 @@ button.tile {
   height: 63%;
   inset: 7% 16% auto;
 }
-.label {
-  font-weight: 520;
-  font-size: clamp(1rem, 1.75vw, 1.23rem);
-  text-shadow: 0 1px 4px #000b;
-}
 .tile .icon-face::after {
   background: linear-gradient(#04052000 71%, #05092166);
 }
@@ -831,9 +888,116 @@ button.tile {
   --hot: #ce8dff;
   --deep: #330e83;
 }
-.peek-face {
-  align-items: center;
-  padding: 8% 8% 14%;
+/* Curves and folded paper on the front. Only type and a solid color on the back. */
+.fox {
+  --hot: #ff3988;
+  --accent: #d41162;
+  --deep: #7f0049;
+  --ink: #a0074f;
+}
+.nest {
+  --hot: #18d7ff;
+  --accent: #008de8;
+  --deep: #00329c;
+  --ink: #0456b3;
+}
+.ginkgo {
+  --hot: #ff5266;
+  --accent: #e82653;
+  --deep: #990631;
+}
+.heart {
+  --hot: #9bd943;
+  --accent: #4aa331;
+  --deep: #075f39;
+}
+.fish {
+  --hot: #04e6ed;
+  --accent: #01b6bd;
+  --deep: #006383;
+}
+.book {
+  --hot: #a272ff;
+  --accent: #7643cd;
+  --deep: #402392;
+}
+.bowl {
+  --hot: #2ee2ca;
+  --accent: #00958f;
+  --deep: #005363;
+  --ink: #00767b;
+}
+.sunrise {
+  --hot: #744afc;
+  --accent: #5136c8;
+  --deep: #19217d;
+  --ink: #4530b6;
+}
+.pick {
+  --hot: #ffb318;
+  --accent: #ff6419;
+  --deep: #af201a;
+  --ink: #b43513;
+}
+:is(.fox, .nest, .ginkgo, .heart, .fish, .book, .bowl, .sunrise, .pick)
+  .icon-face {
+  background:
+    radial-gradient(
+      ellipse 92% 125% at -10% -39%,
+      #fff1 69%,
+      #fff4 69.2%,
+      transparent 69.7%
+    ),
+    radial-gradient(
+      ellipse 141% 142% at -22% -43%,
+      transparent 87%,
+      #ffffff24 87.3%,
+      transparent 98%
+    ),
+    radial-gradient(
+      ellipse 99% 114% at 109% 165%,
+      var(--accent) 74%,
+      #ffffff3b 74.5%,
+      transparent 75%
+    ),
+    linear-gradient(
+      148deg,
+      var(--hot),
+      var(--accent) 30%,
+      var(--deep) 73%,
+      var(--accent)
+    );
+}
+:is(.fox, .nest, .ginkgo, .heart, .fish, .book, .bowl, .sunrise, .pick)
+  .icon-face::before {
+  background: radial-gradient(
+    ellipse 110% 115% at 133% 145%,
+    transparent 85%,
+    #ffffff3d 85.3%,
+    var(--accent) 85.8%,
+    transparent 96%
+  );
+}
+.glyph.banner {
+  width: 100%;
+  height: 83%;
+  inset: 2% 0 auto;
+  filter: drop-shadow(0 2px 0 #43121e33) drop-shadow(0 6px 5px #2a001c6b);
+}
+.tile:not(.wide) .banner {
+  width: 200%;
+  left: -50%;
+  top: 6%;
+  height: 72%;
+}
+.tile.small .banner {
+  height: 65%;
+}
+.tile:not(.wide) .banner .wordmark {
+  display: none;
+}
+.tile:not(.wide) .banner .symbol {
+  transform: translateX(-52px);
 }
 .highlight {
   display: -webkit-box;
@@ -841,11 +1005,17 @@ button.tile {
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
-  font-size: clamp(1.1rem, 10cqi, 2rem);
-  line-height: 1.13;
-  font-weight: 550;
-  letter-spacing: -0.03em;
-  text-shadow: 0 1px 6px #05062580;
+  font-size: clamp(0.93rem, 10.3cqi, 2rem);
+  line-height: 1.18;
+  font-weight: 420;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.wide .highlight {
+  font-size: min(6cqi, 2rem);
+}
+.editing .medium .peek-face {
+  padding-top: 15%;
 }
 footer {
   color: #dbe2f8;
@@ -903,8 +1073,16 @@ dialog li {
   border-top: 1px solid #fff3;
   padding: 0.6rem 0;
 }
-dialog button {
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#close {
   margin-left: auto;
+}
+#save-status:not(:empty) {
+  margin-top: 0.75rem;
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not(.motion-off) .tile:where(:hover, :focus-visible) .glyph {
@@ -937,9 +1115,6 @@ dialog button {
   footer {
     font-size: 0.88rem;
     gap: 0.75rem;
-  }
-  .small .label {
-    font-size: clamp(0.75rem, 3.6vw, 0.9rem);
   }
   .skin-brand {
     font-size: 1.6rem;

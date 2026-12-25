@@ -78,8 +78,22 @@ test("moving one small tile onto another swaps them", () => {
   assert.equal(moved.tiles.find((t) => t.id === "lunar")?.x, 0);
   assert.deepEqual(initial, before);
 });
+test("pinned faces follow a tile through folding, resizing and a saved layout", () => {
+  const layout = structuredClone(initial);
+  layout.tiles[1].pinned = true;
+  const phone = fit(layout, 4);
+  const small = change(phone, "left", { size: "small" });
+  const saved = JSON.parse(JSON.stringify(canonical(small)));
+  assert.ok(validLayout(saved, ids));
+  const restored = change(fit(saved, 8), "left", { size: "medium" });
+  assert.deepEqual(
+    restored.tiles.filter((t) => t.pinned).map((t) => t.id),
+    ["left"],
+  );
+});
 test("old, corrupt and overlapping grids are ignored", () => {
   for (const patch of [
+    { pinned: "false" },
     { id: "post" },
     { x: -1 },
     { size: "constructor" },
